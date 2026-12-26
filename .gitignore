@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.wrangler/
+.DS_Store
+*.log
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
+
+# Local development
+.worktrees/
+.artifacts/
+.mise/config.*local.toml
+.mise/mise.*local.lock
+.env*
+.dev.vars*

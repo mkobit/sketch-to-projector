@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 128">
+  <title>Cat</title>
+  <g data-color="true">
+    <polygon points="60,40 58,18 74,31" fill="#fb923c" />
+    <polygon points="100,40 102,18 86,31" fill="#fb923c" />
+    <path d="M64 73 Q53 92 59 111 L101 111 Q107 92 96 73 Z" fill="#fb923c" />
+    <circle cx="80" cy="54" r="24" fill="#fb923c" />
+    <polygon points="77,58 83,58 80,62" fill="#f43f5e" />
+  </g>
+  <g data-step="1" fill="none" stroke="#000" stroke-width="2">
+    <circle cx="80" cy="54" r="24" />
+  </g>
+  <g data-step="2" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60 40 L58 18 L74 31" />
+    <path d="M100 40 L102 18 L86 31" />
+  </g>
+  <g data-step="3" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 73 Q53 92 59 111 L101 111 Q107 92 96 73" />
+  </g>
+  <g data-step="4" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round">
+    <path d="M101 105 Q128 104 127 84 Q126 74 118 76" />
+  </g>
+  <g data-step="5" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="71" cy="51" r="3" fill="#000" />
+    <circle cx="89" cy="51" r="3" fill="#000" />
+    <path d="M77 58 L83 58 L80 62 Z" />
+    <path d="M80 62 Q76 67 72 64 M80 62 Q84 67 88 64" />
+  </g>
+  <g data-step="6" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round">
+    <path d="M51 55 L63 57 M51 62 L63 61" />
+    <path d="M109 55 L97 57 M109 62 L97 61" />
+  </g>
+</svg>

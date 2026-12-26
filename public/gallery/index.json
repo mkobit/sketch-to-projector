@@ -1,0 +1,20 @@
+[
+  {
+    "id": "dino",
+    "title": "Dino",
+    "emoji": "\ud83e\udd95",
+    "file": "dino.svg"
+  },
+  {
+    "id": "rocket",
+    "title": "Rocket",
+    "emoji": "\ud83d\ude80",
+    "file": "rocket.svg"
+  },
+  {
+    "id": "cat",
+    "title": "Cat",
+    "emoji": "\ud83d\udc31",
+    "file": "cat.svg"
+  }
+]

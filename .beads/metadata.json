@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "sketchbeam",
+  "project_id": "a5966a91-4088-4907-a54d-f971032f6e94"
+}

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 128">
+  <title>Dino</title>
+  <g data-color="true">
+    <path d="M35 88 Q20 88 15 75 Q28 78 42 65 Q62 50 88 59 Q102 64 102 82 Q102 98 82 98 L50 98 Q40 98 35 88 Z" fill="#4ade80" />
+    <path d="M88 59 Q95 38 100 29 Q108 20 122 22 Q139 26 138 39 Q135 48 116 48 Q108 48 102 68 Z" fill="#4ade80" />
+    <rect x="52" y="98" width="12" height="16" fill="#4ade80" />
+    <rect x="80" y="98" width="12" height="16" fill="#4ade80" />
+    <polygon points="46,62 53,54 59,58" fill="#facc15" />
+    <polygon points="61,55 69,47 75,54" fill="#facc15" />
+    <polygon points="77,54 85,48 89,56" fill="#facc15" />
+    <circle cx="62" cy="73" r="5" fill="#16a34a" />
+    <circle cx="76" cy="76" r="4" fill="#16a34a" />
+  </g>
+  <g data-step="1" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M35 88 Q20 88 15 75 Q28 78 42 65 Q62 50 88 59 Q102 64 102 82 Q102 98 82 98 L50 98 Q40 98 35 88" />
+  </g>
+  <g data-step="2" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M88 59 Q95 38 100 29 Q108 20 122 22 Q139 26 138 39 Q135 48 116 48 Q108 48 102 68" />
+  </g>
+  <g data-step="3" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M52 98 L52 114 L64 114 L64 98" />
+    <path d="M80 98 L80 114 L92 114 L92 98" />
+  </g>
+  <g data-step="4" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M46 62 L53 54 L59 58" />
+    <path d="M61 55 L69 47 L75 54" />
+    <path d="M77 54 L85 48 L89 56" />
+  </g>
+  <g data-step="5" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="118" cy="32" r="2.5" fill="#000" />
+    <path d="M120 41 Q128 43 134 38" />
+  </g>
+  <g data-step="6" fill="none" stroke="#000" stroke-width="2">
+    <circle cx="62" cy="73" r="5" />
+    <circle cx="76" cy="76" r="4" />
+  </g>
+</svg>

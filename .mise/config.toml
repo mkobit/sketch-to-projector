@@ -1,0 +1,20 @@
+min_version = "2026.12.3"
+
+[tools]
+bun = "1.5.0"
+"github:gastownhall/beads" = "1.4.2"
+
+[settings]
+locked = true
+
+[tasks.check]
+description = "Run project checks"
+run = "bun run check"
+
+[tasks.build]
+description = "Build the static site"
+run = "bun run build"
+
+[tasks.dev]
+description = "Start the development server"
+run = "bun run dev"
