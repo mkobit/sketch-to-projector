@@ -26,6 +26,10 @@ For browser testing without physical hardware, start `bun run dev` and open `htt
 4. **Independent branding.**
    - Keep all branding as Pencillume. Do not include third-party projector trademarks, logos, or cartridge artwork.
 
+## Web interface
+
+Before editing HTML, CSS, or browser interactions, use [Modern Web Guidance](.agents/skills/modern-web-guidance/SKILL.md). Run `bun x modern-web-guidance search "<task>"` and `bun x modern-web-guidance retrieve "<guide-id>"`. Use the installed dev dependency so both commands work offline.
+
 ## Repo-Local Skills
 - `.agents/skills/ble-protocol/SKILL.md` — BLE GATT framing, RGB565 encoding, and mock transport testing.
 - `.agents/skills/layered-svg/SKILL.md` — Layered `160×128` SVG contract, sanitization, and gallery curation.
