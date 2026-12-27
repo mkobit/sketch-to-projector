@@ -124,7 +124,6 @@ export async function rasterizeLayeredSvg(
       "http://www.w3.org/2000/svg",
       "svg",
     );
-    outSvg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     outSvg.setAttribute("viewBox", viewBox);
     outSvg.setAttribute("width", String(width));
     outSvg.setAttribute("height", String(height));
@@ -151,7 +150,6 @@ export async function rasterizeLayeredSvg(
       "http://www.w3.org/2000/svg",
       "svg",
     );
-    outSvg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     outSvg.setAttribute("viewBox", viewBox);
     outSvg.setAttribute("width", String(width));
     outSvg.setAttribute("height", String(height));
