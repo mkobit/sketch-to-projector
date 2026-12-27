@@ -1,6 +1,6 @@
 {
-  "name": "Pencillume",
-  "short_name": "Pencillume",
+  "name": "Sketch to Projector",
+  "short_name": "Sketch",
   "description": "Drawing uploader for compatible 160x128 RGB565 Bluetooth projectors",
   "start_url": "./",
   "scope": "./",

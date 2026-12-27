@@ -1,9 +1,9 @@
 ---
 name: layered-svg
-description: Canonical 160x128 layered SVG drawing format, security sanitization rules, and curated gallery workflow for Pencillume.
+description: Canonical 160x128 layered SVG drawing format, security sanitization rules, and curated gallery workflow for Sketch to Projector.
 ---
 
-# Pencillume Layered SVG Contract
+# Sketch to Projector Layered SVG Contract
 
 ## Canonical Structure
 Every drawing in `public/gallery/` (and any AI-generated or user-imported `.svg`) follows this schema:

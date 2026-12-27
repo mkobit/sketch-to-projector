@@ -20,7 +20,7 @@ export function createHeader(
         <div class="brand">
           <div class="brand-icon">${icons.pen}</div>
           <div>
-            <h1 class="brand-title">Pencillume${mockMode ? " (Mock)" : ""}</h1>
+            <h1 class="brand-title">Sketch to Projector${mockMode ? " (Mock)" : ""}</h1>
             <p class="brand-sub">Open Web Bluetooth Step-by-Step Drawing Studio</p>
           </div>
         </div>

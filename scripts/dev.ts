@@ -39,5 +39,5 @@ const server = Bun.serve({
 });
 
 console.log(
-  `Pencillume dev server running at http://${server.hostname}:${server.port}`,
+  `Sketch to Projector dev server running at http://${server.hostname}:${server.port}`,
 );

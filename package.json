@@ -1,5 +1,5 @@
 {
-  "name": "pencillume",
+  "name": "sketch-to-projector",
   "version": "0.2.0",
   "private": true,
   "license": "MIT",
@@ -16,7 +16,7 @@
     "format": "biome format --write .",
     "format:check": "biome format .",
     "lint": "biome lint .",
-    "deploy:pages": "bun x wrangler@4.171.0 pages deploy dist --project-name pencillume"
+    "deploy:pages": "bun x wrangler@4.171.0 pages deploy dist --project-name sketch-to-projector"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
