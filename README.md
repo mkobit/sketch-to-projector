@@ -28,7 +28,7 @@ Create a Cloudflare Pages Direct Upload project named `sketch-to-projector` with
 
 ## Repository tools
 
-GitHub Actions uses the Bun version from mise and installs dependencies from `bun.lock`. Run `gh actions-lock` after changing action references. Use `bun run format` to format source files.
+GitHub Actions uses the tool versions from mise and installs dependencies from `bun.lock`. Run `mise run lint:actions` to lint the workflows with Arbitre. Run `gh actions-lock` after changing action references. Use `bun run format` to format source files.
 
 Use [GitHub Issues](https://github.com/mkobit/sketch-to-projector/issues) to report bugs and plan features. See `AGENTS.md` and `.agents/skills/` for projector and gallery rules.
 

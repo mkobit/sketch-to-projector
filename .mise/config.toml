@@ -2,13 +2,19 @@ min_version = "2026.12.3"
 
 [tools]
 bun = "1.5.0"
+"github:jdx/arbitre" = "3.1.0"
 
 [settings]
 locked = true
 
 [tasks.check]
 description = "Run project checks"
+depends = ["lint:actions"]
 run = "bun run check"
+
+[tasks."lint:actions"]
+description = "Lint GitHub Actions workflows"
+run = "arbitre"
 
 [tasks.build]
 description = "Build the static site"
