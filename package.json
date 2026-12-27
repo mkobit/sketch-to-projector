@@ -1,9 +1,10 @@
 {
-  "name": "sketchbeam",
+  "name": "pencillume",
   "version": "0.2.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
-  "description": "Independent Web Bluetooth step-by-step drawing studio for 160x128 RGB565 BLE projectors",
+  "description": "Open-source drawing uploader for compatible 160x128 RGB565 Bluetooth projectors",
   "scripts": {
     "dev": "bun run scripts/dev.ts",
     "build": "bun run scripts/build.ts",
@@ -15,7 +16,7 @@
     "format": "biome format --write .",
     "format:check": "biome format .",
     "lint": "biome lint .",
-    "deploy:pages": "bun x wrangler@4.171.0 pages deploy dist --project-name sketchbeam"
+    "deploy:pages": "bun x wrangler@4.171.0 pages deploy dist --project-name pencillume"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

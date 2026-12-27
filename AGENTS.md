@@ -1,6 +1,6 @@
-# SketchBeam — Agent Instructions
+# Pencillume — Agent Instructions
 
-SketchBeam is a zero-CDN, fully static Web Bluetooth drawing studio for `160×128` RGB565 BLE projectors, built with Bun + TypeScript and deployed to Cloudflare Pages.
+Pencillume is a zero-CDN, fully static Web Bluetooth drawing studio for `160×128` RGB565 BLE projectors, built with Bun + TypeScript and deployed to Cloudflare Pages.
 
 ## Verification Commands
 Run all checks before finishing any change:
@@ -24,7 +24,7 @@ For browser testing without physical hardware, start `bun run dev` and open `htt
    - Do not add backend databases, user accounts, or live upload APIs unless explicitly requested.
    - See `.agents/skills/layered-svg/SKILL.md` for details.
 4. **Independent branding.**
-   - Keep all branding as SketchBeam. Do not include third-party projector trademarks, logos, or cartridge artwork.
+   - Keep all branding as Pencillume. Do not include third-party projector trademarks, logos, or cartridge artwork.
 
 ## Repo-Local Skills
 - `.agents/skills/ble-protocol/SKILL.md` — BLE GATT framing, RGB565 encoding, and mock transport testing.

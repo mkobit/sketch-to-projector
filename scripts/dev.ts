@@ -39,5 +39,5 @@ const server = Bun.serve({
 });
 
 console.log(
-  `SketchBeam dev server running at http://${server.hostname}:${server.port}`,
+  `Pencillume dev server running at http://${server.hostname}:${server.port}`,
 );

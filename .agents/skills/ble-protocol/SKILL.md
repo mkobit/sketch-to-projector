@@ -1,9 +1,9 @@
 ---
 name: ble-protocol
-description: Hardware-verified BLE GATT protocol, RGB565 packing, chunking, and mock transport testing rules for SketchBeam.
+description: Hardware-verified BLE GATT protocol, RGB565 packing, chunking, and mock transport testing rules for Pencillume.
 ---
 
-# SketchBeam BLE Protocol
+# Pencillume BLE Protocol
 
 ## GATT Endpoints
 - **Service UUID**: `0000ffe0-0000-1000-8000-00805f9b34fb`

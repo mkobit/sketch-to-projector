@@ -94,7 +94,7 @@ function applyTheme(dark: boolean) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   headerRef.setThemeIcon(dark);
   try {
-    localStorage.setItem("sketchbeam-theme", dark ? "dark" : "light");
+    localStorage.setItem("pencillume-theme", dark ? "dark" : "light");
   } catch {
     // ignore storage errors
   }
@@ -260,7 +260,7 @@ async function init() {
       const accepted = await triggerPwaInstall();
       if (accepted) {
         headerRef.setInstallAvailable(false);
-        showToast("SketchBeam installed!", "success");
+        showToast("Pencillume installed!", "success");
       }
     },
     async onConnect() {
@@ -315,7 +315,7 @@ async function init() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "sketchbeam-drawing.svg";
+      a.download = "pencillume-drawing.svg";
       a.click();
       URL.revokeObjectURL(url);
       showToast("Exported layered SVG", "success");
@@ -356,8 +356,8 @@ async function init() {
       if (!frame) return;
       const a = document.createElement("a");
       a.download = frame.isColor
-        ? "sketchbeam-color.png"
-        : `sketchbeam-step-${state.currentStep + 1}.png`;
+        ? "pencillume-color.png"
+        : `pencillume-step-${state.currentStep + 1}.png`;
       a.href = stageRef.canvas.toDataURL("image/png");
       a.click();
       showToast("Saved PNG", "success");
@@ -373,7 +373,7 @@ async function init() {
   root.append(headerRef.element, main);
 
   try {
-    if (localStorage.getItem("sketchbeam-theme") === "dark") applyTheme(true);
+    if (localStorage.getItem("pencillume-theme") === "dark") applyTheme(true);
   } catch {
     // ignore
   }

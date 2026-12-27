@@ -1,7 +1,7 @@
 {
-  "name": "SketchBeam Studio",
-  "short_name": "SketchBeam",
-  "description": "Step-by-step Web Bluetooth drawing studio for 160x128 RGB565 projectors",
+  "name": "Pencillume",
+  "short_name": "Pencillume",
+  "description": "Drawing uploader for compatible 160x128 RGB565 Bluetooth projectors",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

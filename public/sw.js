@@ -1,4 +1,4 @@
-const CACHE_PREFIX = "sketchbeam-";
+const CACHE_PREFIX = "pencillume-";
 const CACHE_NAME = `${CACHE_PREFIX}__BUILD_REVISION__`;
 const APP_SHELL = /* __APP_SHELL__ */ [];
 const SCOPE = new URL(self.registration.scope);
