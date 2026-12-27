@@ -161,7 +161,9 @@ async function projectCurrentStep() {
 
 function goToStep(idx: number) {
   if (state.frames.length === 0) return;
-  state.currentStep = Math.max(0, Math.min(state.frames.length - 1, idx));
+  const step = Math.max(0, Math.min(state.frames.length - 1, idx));
+  if (step === state.currentStep) return;
+  state.currentStep = step;
   stageRef.renderActive(state.frames, state.currentStep);
   if (state.autoSend && ble.isConnected && !ble.isSending) {
     void projectCurrentStep();
@@ -385,18 +387,6 @@ async function init() {
   } catch {
     // ignore
   }
-
-  window.addEventListener("keydown", (e) => {
-    const tag = (e.target as HTMLElement | null)?.tagName;
-    if (tag === "INPUT" || tag === "SELECT") return;
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      goToStep(state.currentStep + 1);
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      goToStep(state.currentStep - 1);
-    }
-  });
 
   const manifestRes = await fetch("./gallery/index.json");
   state.gallery = (await manifestRes.json()) as GalleryItem[];

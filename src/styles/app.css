@@ -109,7 +109,7 @@ body {
     grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
   }
 
-  .stage-header .mobile-source {
+  .mobile-source {
     display: none;
   }
 }
@@ -118,6 +118,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  container-type: inline-size;
 }
 
 /* Cards */
@@ -194,16 +195,16 @@ body {
     transform 0.08s ease;
 }
 
-.btn:disabled {
+:is(.btn, .btn-link):is(:disabled, [aria-disabled="true"]) {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.btn:hover:not(:disabled) {
+.btn:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--surface-subtle);
 }
 
-.btn:active:not(:disabled) {
+.btn:active:not(:disabled, [aria-disabled="true"]) {
   transform: scale(0.98);
 }
 
@@ -213,7 +214,7 @@ body {
   color: var(--accent-on);
 }
 
-.btn-primary:hover:not(:disabled) {
+.btn-primary:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
 }
@@ -458,16 +459,18 @@ select {
   input[type="range"],
   .upload-tile,
   .check-label,
-  .mobile-source
+  .mobile-source,
+  summary
 ) {
   min-block-size: var(--target);
+  min-inline-size: var(--target);
 }
 
 .check-label input {
   accent-color: var(--accent);
 }
 
-:where(button, input, select, a, summary):focus-visible {
+:where(button, input, select, a, summary, [tabindex="-1"]):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -725,7 +728,7 @@ details.card summary::-webkit-details-marker {
 
 /* Kid View */
 body.kid-mode .workspace {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   max-width: 720px;
 }
 
@@ -746,13 +749,28 @@ body.kid-mode .stage-actions .btn {
   border-color: var(--accent);
 }
 
-@media (max-width: 24rem) {
+@container (max-width: 24rem) {
+  .stage-frame {
+    padding: 0.4rem;
+  }
+
+  .stage-title {
+    font-size: 1.45rem;
+  }
+
   .stage-actions svg {
     display: none;
   }
 
-  .grid-2 {
+  .grid-2,
+  .grid-3 {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 32rem) {
+  .canvas-box {
+    max-width: max(12rem, 60dvh);
   }
 }
 
@@ -764,7 +782,7 @@ body.kid-mode .stage-actions .btn {
     transition: none;
   }
 
-  .btn:active:not(:disabled) {
+  .btn:active:not(:disabled, [aria-disabled="true"]) {
     transform: none;
   }
 }
@@ -778,7 +796,7 @@ body.kid-mode .stage-actions .btn {
     outline: 2px solid Highlight;
   }
 
-  :where(button, input, select, a, summary):focus-visible,
+  :where(button, input, select, a, summary, [tabindex="-1"]):focus-visible,
   .upload-tile:focus-within {
     outline-color: Highlight;
   }

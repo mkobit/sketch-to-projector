@@ -20,10 +20,10 @@ export function createStage(handlers: StageHandlers) {
     <div class="card stack stage-card">
       <header class="stage-header">
         <div>
-          <h2 class="stage-title" id="preview-heading">Drawing preview</h2>
+          <h2 class="stage-title" id="preview-heading" tabindex="-1">Drawing preview</h2>
           <p id="stage-sub" class="control-hint">Choose a drawing to start.</p>
         </div>
-        <a class="btn mobile-source" href="#drawing-source">Choose drawing</a>
+        <a class="btn mobile-source" href="#drawing-source-heading">Choose drawing</a>
         <span id="stage-badge" class="step-badge" role="status"></span>
       </header>
 
@@ -39,15 +39,15 @@ export function createStage(handlers: StageHandlers) {
       </div>
 
       <div class="stage-actions">
-        <button id="btn-prev" type="button" class="btn btn-lg">${icons.left}<span>Previous</span></button>
+        <button id="btn-prev" type="button" aria-disabled="true" class="btn btn-lg">${icons.left}<span>Previous</span></button>
         <button id="btn-project" type="button" class="btn btn-primary btn-lg">${icons.send}<span>Project step</span></button>
-        <button id="btn-next" type="button" class="btn btn-lg"><span>Next</span>${icons.right}</button>
+        <button id="btn-next" type="button" aria-disabled="true" class="btn btn-lg"><span>Next</span>${icons.right}</button>
       </div>
 
       <div class="stage-steps">
         <div class="step-strip-header">
           <h3 class="section-label">Drawing steps</h3>
-          <button id="btn-final" type="button" class="btn-link">Go to final step</button>
+          <button id="btn-final" type="button" aria-disabled="true" class="btn-link">Go to final step</button>
         </div>
         <div id="step-strip" class="step-strip"></div>
       </div>
@@ -77,15 +77,40 @@ export function createStage(handlers: StageHandlers) {
   const transferFill = col.querySelector<HTMLDivElement>("#transfer-fill")!;
   const btnCancel = col.querySelector<HTMLButtonElement>("#btn-cancel")!;
 
-  btnPrev.addEventListener("click", handlers.onPrev);
-  btnNext.addEventListener("click", handlers.onNext);
+  const navigate = (button: HTMLButtonElement, action: () => void) => {
+    if (button.getAttribute("aria-disabled") !== "true") action();
+  };
+  btnPrev.addEventListener("click", () => navigate(btnPrev, handlers.onPrev));
+  btnNext.addEventListener("click", () => navigate(btnNext, handlers.onNext));
   btnProject.addEventListener("click", handlers.onProject);
-  btnFinal.addEventListener("click", handlers.onJumpFinal);
+  btnFinal.addEventListener("click", () =>
+    navigate(btnFinal, handlers.onJumpFinal),
+  );
   btnSavePng.addEventListener("click", handlers.onDownloadPng);
   btnCancel.addEventListener("click", handlers.onCancelTransfer);
   chkAutoSend.addEventListener("change", () =>
     handlers.onAutoSendChange(chkAutoSend.checked),
   );
+
+  col.addEventListener("keydown", (event) => {
+    if (
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      !(event.target instanceof HTMLElement) ||
+      !event.target.closest("#btn-prev, #btn-next, #btn-final, .step-thumb")
+    )
+      return;
+
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      navigate(btnPrev, handlers.onPrev);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      navigate(btnNext, handlers.onNext);
+    }
+  });
 
   return {
     element: col,
@@ -126,8 +151,10 @@ export function createStage(handlers: StageHandlers) {
         ? "Use this guide to color your drawing."
         : "Follow the highlighted lines at each step.";
 
-      btnPrev.disabled = activeIdx === 0;
-      btnNext.disabled = activeIdx >= frames.length - 1;
+      const atEnd = activeIdx >= frames.length - 1;
+      btnPrev.setAttribute("aria-disabled", String(activeIdx === 0));
+      btnNext.setAttribute("aria-disabled", String(atEnd));
+      btnFinal.setAttribute("aria-disabled", String(atEnd));
 
       strip
         .querySelectorAll<HTMLButtonElement>(".step-thumb")

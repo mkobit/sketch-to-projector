@@ -23,7 +23,10 @@ export function createControls(
 
   col.innerHTML = `
     <div id="drawing-source" class="card">
-      <h2 class="card-title">Choose a drawing</h2>
+      <div class="card-header">
+        <h2 id="drawing-source-heading" class="card-title" tabindex="-1">Choose a drawing</h2>
+        <a class="btn mobile-source" href="#preview-heading">Back to preview</a>
+      </div>
       <h3 class="section-label">Gallery</h3>
       <div id="gallery-grid" class="preset-grid"></div>
       <h3 class="section-label">Import your own</h3>
