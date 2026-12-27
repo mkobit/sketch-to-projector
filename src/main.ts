@@ -27,8 +27,8 @@ const isMockMode =
 const state = {
   mode: "svg" as InputMode,
   kidMode: false,
-  activeGalleryId: "dino" as string | null,
-  gallery: [] as GalleryItem[],
+  sourceName: "",
+  photoName: "",
   currentSvgText: "",
   sourceCanvas: document.createElement("canvas"),
   hasPhoto: false,
@@ -67,6 +67,9 @@ let stageRef: ReturnType<typeof createStage>;
 let triggerPwaInstall: (() => Promise<boolean>) | null = null;
 
 const wakeLock = new WakeLockController();
+let sourceRequest = 0;
+let previewRequest = 0;
+let previewBusy = false;
 
 const bleCallbacks = {
   onStatusChange(connected: boolean, name?: string) {
@@ -107,9 +110,14 @@ function applyKidMode(enabled: boolean) {
 }
 
 async function rebuildFrames() {
+  const request = ++previewRequest;
+  previewBusy = true;
+  stageRef.setPreviewBusy(true);
   try {
+    let frames: StepFrame[];
+    let badge: string;
     if (state.mode === "svg" && state.currentSvgText) {
-      state.frames = await rasterizeLayeredSvg(
+      frames = await rasterizeLayeredSvg(
         state.currentSvgText,
         state.bleConfig.width,
         state.bleConfig.height,
@@ -120,31 +128,50 @@ async function rebuildFrames() {
         state.options.flipX,
         state.options.flipY,
       );
-      controlsRef.setBadgeText(`${state.frames.length} SVG layers`);
+      badge = `${frames.length} SVG layers`;
     } else if (state.hasPhoto) {
-      const res = processPhotoToSteps(
+      const result = processPhotoToSteps(
         state.sourceCanvas,
         state.bleConfig.width,
         state.bleConfig.height,
         state.options,
       );
-      state.frames = res.frames;
-      state.currentSvgText = res.layeredSvg;
-      controlsRef.setBadgeText(`${res.strokeCount} strokes`);
+      frames = result.frames;
+      state.currentSvgText = result.layeredSvg;
+      badge = `${result.strokeCount} strokes`;
+    } else {
+      frames = [];
+      badge = "";
     }
 
-    if (state.currentStep >= state.frames.length) {
-      state.currentStep = Math.max(0, state.frames.length - 1);
-    }
-    stageRef.renderFrames(state.frames, state.currentStep);
+    if (request !== previewRequest) return false;
+    state.frames = frames;
+    state.currentStep = Math.min(
+      state.currentStep,
+      Math.max(0, frames.length - 1),
+    );
+    controlsRef.setBadgeText(badge);
+    stageRef.renderFrames(frames, state.currentStep, state.sourceName);
+    return frames.length > 0;
   } catch (err) {
+    if (request !== previewRequest) return false;
+    state.frames = [];
+    state.currentStep = 0;
+    controlsRef.setBadgeText("");
+    stageRef.renderFrames([], 0, "");
     showToast(err instanceof Error ? err.message : String(err), "error");
+    return false;
+  } finally {
+    if (request === previewRequest) {
+      previewBusy = false;
+      stageRef.setPreviewBusy(false);
+    }
   }
 }
 
 async function projectCurrentStep() {
   const frame = state.frames[state.currentStep];
-  if (!frame) return;
+  if (!frame || previewBusy) return;
   try {
     const ok = await ble.sendFrame(
       frame.imageData,
@@ -171,79 +198,89 @@ function goToStep(idx: number) {
 }
 
 async function loadGalleryItem(item: GalleryItem) {
+  const request = ++sourceRequest;
   try {
     const res = await fetch(`./gallery/${item.file}`);
     if (!res.ok) throw new Error(`Could not load ${item.file}`);
-    state.currentSvgText = await res.text();
-    state.activeGalleryId = item.id;
+    const svg = await res.text();
+    if (request !== sourceRequest) return;
+    state.currentSvgText = svg;
+    state.sourceName = item.title;
     state.mode = "svg";
     state.currentStep = 0;
     state.options.rotation = 0;
     controlsRef.setMode("svg");
     controlsRef.setRotationLabel(0);
-    controlsRef.setGallerySelection(state.activeGalleryId);
+    controlsRef.setGallerySelection(item.id);
     await rebuildFrames();
   } catch (err) {
-    showToast(err instanceof Error ? err.message : String(err), "error");
+    if (request === sourceRequest) {
+      showToast(err instanceof Error ? err.message : String(err), "error");
+    }
   }
 }
 
-function loadUserFile(file: File) {
-  if (
-    file.name.toLowerCase().endsWith(".svg") ||
-    file.type === "image/svg+xml"
-  ) {
-    void file.text().then(async (text) => {
-      const check = validateLayeredSvg(text, file.name);
-      if (!check.valid) {
-        showToast(check.errors[0] || "Invalid layered SVG.", "error");
-        return;
-      }
-      state.currentSvgText = text;
-      state.activeGalleryId = null;
+async function loadUserFile(file: File) {
+  const request = ++sourceRequest;
+  try {
+    if (
+      file.name.toLowerCase().endsWith(".svg") ||
+      file.type === "image/svg+xml"
+    ) {
+      const svg = await file.text();
+      if (request !== sourceRequest) return;
+      const check = validateLayeredSvg(svg, file.name);
+      if (!check.valid)
+        throw new Error(check.errors[0] || "Invalid layered SVG.");
+      state.currentSvgText = svg;
       state.mode = "svg";
-      state.currentStep = 0;
-      controlsRef.setMode("svg");
-      controlsRef.setGallerySelection(null);
-      await rebuildFrames();
-      showToast(`Loaded layered SVG "${file.name}"`, "success");
-    });
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = () => {
-    const img = new Image();
-    img.onload = () => {
-      const maxDim = 640;
-      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-      state.sourceCanvas.width = Math.max(1, Math.round(img.width * scale));
-      state.sourceCanvas.height = Math.max(1, Math.round(img.height * scale));
-      const ctx = state.sourceCanvas.getContext("2d")!;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, state.sourceCanvas.width, state.sourceCanvas.height);
-      ctx.drawImage(
-        img,
-        0,
-        0,
-        state.sourceCanvas.width,
-        state.sourceCanvas.height,
-      );
-
+    } else {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error("Could not open this photo."));
+          image.src = url;
+        });
+        if (request !== sourceRequest) return;
+        const scale = Math.min(1, 640 / Math.max(img.width, img.height));
+        state.sourceCanvas.width = Math.max(1, Math.round(img.width * scale));
+        state.sourceCanvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = state.sourceCanvas.getContext("2d")!;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, state.sourceCanvas.width, state.sourceCanvas.height);
+        ctx.drawImage(
+          img,
+          0,
+          0,
+          state.sourceCanvas.width,
+          state.sourceCanvas.height,
+        );
+      } finally {
+        URL.revokeObjectURL(url);
+      }
       state.hasPhoto = true;
-      state.activeGalleryId = null;
+      state.photoName = file.name;
       state.mode = "photo";
-      state.currentStep = 0;
-      state.options.rotation = 0;
-      controlsRef.setMode("photo");
-      controlsRef.setRotationLabel(0);
-      controlsRef.setGallerySelection(null);
-      void rebuildFrames();
-      showToast(`Loaded photo "${file.name}"`, "success");
-    };
-    img.src = String(reader.result);
-  };
-  reader.readAsDataURL(file);
+    }
+
+    state.sourceName = file.name;
+    state.currentStep = 0;
+    state.options.rotation = 0;
+    controlsRef.setMode(state.mode);
+    controlsRef.setRotationLabel(0);
+    controlsRef.setGallerySelection(null);
+    const ready = await rebuildFrames();
+    if (ready && request === sourceRequest) {
+      const kind = state.mode === "photo" ? "photo" : "layered SVG";
+      showToast(`Loaded ${kind} "${file.name}"`, "success");
+    }
+  } catch (err) {
+    if (request === sourceRequest) {
+      showToast(err instanceof Error ? err.message : String(err), "error");
+    }
+  }
 }
 
 async function init() {
@@ -296,6 +333,12 @@ async function init() {
         );
         return;
       }
+      if (mode !== state.mode) ++sourceRequest;
+      if (mode === "photo" && state.mode !== "photo") {
+        state.sourceName = state.photoName;
+        state.currentStep = 0;
+        controlsRef.setGallerySelection(null);
+      }
       state.mode = mode;
       controlsRef.setMode(mode);
       void rebuildFrames();
@@ -310,7 +353,7 @@ async function init() {
       void rebuildFrames();
     },
     onExportSvg() {
-      if (!state.currentSvgText) return;
+      if (!state.currentSvgText || previewBusy) return;
       const blob = new Blob([state.currentSvgText], {
         type: "image/svg+xml;charset=utf-8",
       });
@@ -355,7 +398,7 @@ async function init() {
     onJumpFinal: () => goToStep(state.frames.length - 1),
     onDownloadPng() {
       const frame = state.frames[state.currentStep];
-      if (!frame) return;
+      if (!frame || previewBusy) return;
       const a = document.createElement("a");
       a.download = frame.isColor
         ? "sketch-to-projector-color.png"
@@ -388,11 +431,14 @@ async function init() {
     // ignore
   }
 
-  const manifestRes = await fetch("./gallery/index.json");
-  state.gallery = (await manifestRes.json()) as GalleryItem[];
-  controlsRef.setGallery(state.gallery);
-  if (state.gallery[0]) {
-    await loadGalleryItem(state.gallery[0]);
+  try {
+    const manifestRes = await fetch("./gallery/index.json");
+    if (!manifestRes.ok) throw new Error("Could not load the drawing list.");
+    const gallery = (await manifestRes.json()) as GalleryItem[];
+    controlsRef.setGallery(gallery);
+    if (gallery[0] && sourceRequest === 0) await loadGalleryItem(gallery[0]);
+  } catch (err) {
+    showToast(err instanceof Error ? err.message : String(err), "error");
   }
 }
 

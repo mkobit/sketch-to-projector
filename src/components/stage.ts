@@ -28,8 +28,8 @@ export function createStage(handlers: StageHandlers) {
       </header>
 
       <div class="stage-frame">
-        <div class="canvas-box">
-          <canvas id="stage-canvas" width="160" height="128" role="img" aria-label="Current drawing step"></canvas>
+        <div class="canvas-box" id="drawing-preview">
+          <canvas id="stage-canvas" width="160" height="128" role="img" aria-labelledby="stage-sub stage-badge"></canvas>
           <div id="transfer-overlay" class="transfer-overlay hidden">
             <span id="transfer-label" class="transfer-label">Sending...</span>
             <div class="progress-track"><div id="transfer-fill" class="progress-fill"></div></div>
@@ -40,7 +40,7 @@ export function createStage(handlers: StageHandlers) {
 
       <div class="stage-actions">
         <button id="btn-prev" type="button" aria-disabled="true" class="btn btn-lg">${icons.left}<span>Previous</span></button>
-        <button id="btn-project" type="button" class="btn btn-primary btn-lg">${icons.send}<span>Project step</span></button>
+        <button id="btn-project" type="button" disabled class="btn btn-primary btn-lg">${icons.send}<span>Project step</span></button>
         <button id="btn-next" type="button" aria-disabled="true" class="btn btn-lg"><span>Next</span>${icons.right}</button>
       </div>
 
@@ -57,12 +57,13 @@ export function createStage(handlers: StageHandlers) {
           <input id="chk-auto-send" type="checkbox" checked />
           <span>Auto-send steps</span>
         </label>
-        <button id="btn-save-png" type="button" class="btn">${icons.download}<span>Save PNG</span></button>
+        <button id="btn-save-png" type="button" disabled class="btn">${icons.download}<span>Save PNG</span></button>
       </footer>
     </div>
   `;
 
   const canvas = col.querySelector<HTMLCanvasElement>("#stage-canvas")!;
+  const preview = col.querySelector<HTMLDivElement>("#drawing-preview")!;
   const badge = col.querySelector<HTMLSpanElement>("#stage-badge")!;
   const sub = col.querySelector<HTMLParagraphElement>("#stage-sub")!;
   const strip = col.querySelector<HTMLDivElement>("#step-strip")!;
@@ -112,11 +113,30 @@ export function createStage(handlers: StageHandlers) {
     }
   });
 
+  let hasFrames = false;
+  let previewBusy = false;
+
+  function updateFrameActions() {
+    btnProject.disabled = !hasFrames || previewBusy;
+    btnSavePng.disabled = !hasFrames || previewBusy;
+  }
+
   return {
     element: col,
     canvas,
-    renderFrames(frames: StepFrame[], activeIdx: number) {
-      strip.innerHTML = "";
+    setPreviewBusy(busy: boolean) {
+      previewBusy = busy;
+      preview.setAttribute("aria-busy", String(busy));
+      updateFrameActions();
+    },
+    renderFrames(frames: StepFrame[], activeIdx: number, sourceName: string) {
+      const focusedIndex = Array.from(strip.children).indexOf(
+        document.activeElement!,
+      );
+      strip.replaceChildren();
+      hasFrames = frames.length > 0;
+      updateFrameActions();
+      sub.textContent = sourceName || "Choose a drawing to start.";
       frames.forEach((frame, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -126,6 +146,7 @@ export function createStage(handlers: StageHandlers) {
           frame.isColor ? "Color guide" : `Step ${idx + 1}`,
         );
         const thumb = document.createElement("canvas");
+        thumb.setAttribute("aria-hidden", "true");
         thumb.width = frame.imageData.width;
         thumb.height = frame.imageData.height;
         thumb.getContext("2d")!.putImageData(frame.imageData, 0, 0);
@@ -136,10 +157,21 @@ export function createStage(handlers: StageHandlers) {
         strip.appendChild(btn);
       });
       this.renderActive(frames, activeIdx);
+      if (focusedIndex >= 0) {
+        const step = strip.children[Math.min(focusedIndex, frames.length - 1)];
+        (step instanceof HTMLButtonElement ? step : btnNext).focus();
+      }
     },
     renderActive(frames: StepFrame[], activeIdx: number) {
       const frame = frames[activeIdx];
-      if (!frame) return;
+      if (!frame) {
+        canvas.getContext("2d")!.clearRect(0, 0, canvas.width, canvas.height);
+        badge.textContent = "";
+        for (const button of [btnPrev, btnNext, btnFinal]) {
+          button.setAttribute("aria-disabled", "true");
+        }
+        return;
+      }
       canvas.width = frame.imageData.width;
       canvas.height = frame.imageData.height;
       canvas.getContext("2d")!.putImageData(frame.imageData, 0, 0);
@@ -147,10 +179,6 @@ export function createStage(handlers: StageHandlers) {
       badge.textContent = frame.isColor
         ? `Color guide (${activeIdx + 1} / ${frames.length})`
         : `Step ${activeIdx + 1} / ${frames.length}`;
-      sub.textContent = frame.isColor
-        ? "Use this guide to color your drawing."
-        : "Follow the highlighted lines at each step.";
-
       const atEnd = activeIdx >= frames.length - 1;
       btnPrev.setAttribute("aria-disabled", String(activeIdx === 0));
       btnNext.setAttribute("aria-disabled", String(atEnd));
