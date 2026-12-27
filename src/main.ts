@@ -70,13 +70,17 @@ const wakeLock = new WakeLockController();
 let sourceRequest = 0;
 let previewRequest = 0;
 let previewBusy = false;
+let connecting = false;
+let projectorBusy = false;
 
 const bleCallbacks = {
   onStatusChange(connected: boolean, name?: string) {
     headerRef.setBleStatus(connected, name);
+    updateProjectorControls();
     if (connected) {
       void wakeLock.acquire();
     } else {
+      ble.cancelTransfer();
       void wakeLock.release();
       showToast("Projector disconnected", "warn");
     }
@@ -84,8 +88,8 @@ const bleCallbacks = {
   onLog(msg: string) {
     controlsRef.appendLog(msg);
   },
-  onProgress(pct: number, label: string) {
-    stageRef.setTransferProgress(true, pct, label);
+  onProgress(pct: number) {
+    stageRef.updateTransferProgress(pct);
   },
 };
 
@@ -169,20 +173,69 @@ async function rebuildFrames() {
   }
 }
 
-async function projectCurrentStep() {
-  const frame = state.frames[state.currentStep];
-  if (!frame || previewBusy) return;
+function updateProjectorControls() {
+  const connected = ble.isConnected;
+  const available = connected && !connecting && !projectorBusy;
+  headerRef.setProjectorBusy(connecting, projectorBusy);
+  controlsRef.setProjectorAvailability(
+    ble.isSupported && !connected && !connecting && !projectorBusy,
+    available,
+  );
+  let hint = "";
+  if (!ble.isSupported) hint = "Bluetooth is unavailable in this browser.";
+  else if (connecting) hint = "Connecting to the projector…";
+  else if (!connected) hint = "Connect the projector to send a step.";
+  stageRef.setProjectorAvailability(available, hint);
+}
+
+async function connectProjector(scanAll = false) {
+  if (!ble.isSupported || ble.isConnected || connecting || projectorBusy)
+    return;
+  connecting = true;
+  updateProjectorControls();
   try {
-    const ok = await ble.sendFrame(
-      frame.imageData,
-      frame.label,
-      state.bleConfig,
-    );
-    if (ok) showToast(`Projected ${frame.label}!`, "success");
+    const name = await ble.connect(scanAll);
+    showToast(`Connected to ${name}`, "success");
+  } catch (err) {
+    if (err instanceof Error && err.name !== "NotFoundError") {
+      showToast(err.message, "error");
+    }
+  } finally {
+    connecting = false;
+    updateProjectorControls();
+  }
+}
+
+async function projectCurrentStep() {
+  const frames = state.frames;
+  const frame = frames[state.currentStep];
+  if (!frame || previewBusy || !ble.isConnected || connecting || projectorBusy)
+    return;
+  projectorBusy = true;
+  updateProjectorControls();
+  stageRef.startTransfer(frame.label);
+  let sent = false;
+  try {
+    sent = await ble.sendFrame(frame.imageData, frame.label, {
+      ...state.bleConfig,
+    });
+    if (sent) showToast(`Projected ${frame.label}`, "success");
+    else showToast("Transfer cancelled", "warn");
   } catch (err) {
     showToast(err instanceof Error ? err.message : String(err), "error");
   } finally {
-    stageRef.setTransferProgress(false);
+    projectorBusy = false;
+    stageRef.endTransfer();
+    updateProjectorControls();
+  }
+
+  if (
+    sent &&
+    state.autoSend &&
+    state.frames === frames &&
+    frames[state.currentStep] !== frame
+  ) {
+    void projectCurrentStep();
   }
 }
 
@@ -192,7 +245,7 @@ function goToStep(idx: number) {
   if (step === state.currentStep) return;
   state.currentStep = step;
   stageRef.renderActive(state.frames, state.currentStep);
-  if (state.autoSend && ble.isConnected && !ble.isSending) {
+  if (state.autoSend) {
     void projectCurrentStep();
   }
 }
@@ -302,18 +355,9 @@ async function init() {
         showToast("Sketch to Projector installed!", "success");
       }
     },
-    async onConnect() {
-      try {
-        const name = await ble.connect(false);
-        showToast(`Connected to ${name}`, "success");
-      } catch (err) {
-        if (err instanceof Error && err.name !== "NotFoundError") {
-          showToast(err.message, "error");
-        }
-      }
-    },
+    onConnect: () => void connectProjector(),
     onDisconnect() {
-      ble.disconnect();
+      if (!projectorBusy) ble.disconnect();
     },
   });
 
@@ -327,10 +371,7 @@ async function init() {
     onSelectGallery: (item) => void loadGalleryItem(item),
     onModeChange(mode) {
       if (mode === "photo" && !state.hasPhoto) {
-        showToast(
-          "Take or upload a photo first to use Photo → Drawing mode.",
-          "warn",
-        );
+        showToast("Take or open a photo first.", "warn");
         return;
       }
       if (mode !== state.mode) ++sourceRequest;
@@ -369,22 +410,19 @@ async function init() {
       Object.assign(state.bleConfig, patch);
       if (patch.height !== undefined) void rebuildFrames();
     },
-    async onScanAllBle() {
-      try {
-        const name = await ble.connect(true);
-        showToast(`Connected to ${name}`, "success");
-      } catch (err) {
-        if (err instanceof Error && err.name !== "NotFoundError") {
-          showToast(err.message, "error");
-        }
-      }
-    },
+    onScanAllBle: () => void connectProjector(true),
     async onHardwareCmd(cmdId, label) {
+      if (!ble.isConnected || connecting || projectorBusy) return;
+      projectorBusy = true;
+      updateProjectorControls();
       try {
         await ble.sendCommand(cmdId, label);
-        showToast(`Sent: ${label}`, "success");
+        showToast(`Sent ${label}`, "success");
       } catch (err) {
         showToast(err instanceof Error ? err.message : String(err), "warn");
+      } finally {
+        projectorBusy = false;
+        updateProjectorControls();
       }
     },
   });
@@ -416,6 +454,7 @@ async function init() {
   main.className = "workspace";
   main.append(stageRef.element, controlsRef.element);
   root.append(headerRef.element, main);
+  updateProjectorControls();
 
   try {
     const theme = localStorage.getItem("sketch-to-projector-theme");

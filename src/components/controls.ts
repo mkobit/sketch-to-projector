@@ -178,6 +178,9 @@ export function createControls(
   const photoOnly = q<HTMLDivElement>("#photo-only-controls");
   const strokePill = q<HTMLSpanElement>("#stroke-pill");
   const bleLog = q<HTMLDivElement>("#ble-log");
+  const scanAll = q<HTMLButtonElement>("#btn-scan-all");
+  const cartridgeButtons =
+    col.querySelectorAll<HTMLButtonElement>('[id^="cmd-"]');
 
   const bindFile = (input: HTMLInputElement) => {
     input.addEventListener("change", () => {
@@ -298,6 +301,12 @@ export function createControls(
 
   return {
     element: col,
+    setProjectorAvailability(canScan: boolean, canSend: boolean) {
+      scanAll.setAttribute("aria-disabled", String(!canScan));
+      for (const button of cartridgeButtons) {
+        button.setAttribute("aria-disabled", String(!canSend));
+      }
+    },
     setGallery(items: GalleryItem[]) {
       galleryGrid.replaceChildren();
       for (const item of items) {

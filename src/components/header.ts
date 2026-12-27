@@ -74,8 +74,24 @@ export function createHeader(
     setBleStatus(connected: boolean, name?: string) {
       pill.classList.toggle("connected", connected);
       pillText.textContent = connected ? name || "Connected" : "Disconnected";
+      const previous = connected ? btnConnect : btnDisconnect;
+      const next = connected ? btnDisconnect : btnConnect;
+      const restoreFocus = document.activeElement === previous;
       btnConnect.classList.toggle("hidden", connected);
       btnDisconnect.classList.toggle("hidden", !connected);
+      if (restoreFocus) next.focus({ preventScroll: true });
+    },
+    setProjectorBusy(connecting: boolean, busy: boolean) {
+      btnConnect.setAttribute(
+        "aria-disabled",
+        String(!bleSupported || connecting || busy),
+      );
+      btnConnect.querySelector("span")!.textContent = connecting
+        ? "Connecting…"
+        : mockMode
+          ? "Connect mock"
+          : "Connect projector";
+      btnDisconnect.setAttribute("aria-disabled", String(busy));
     },
   };
 }

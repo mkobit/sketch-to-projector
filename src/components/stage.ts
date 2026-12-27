@@ -28,20 +28,24 @@ export function createStage(handlers: StageHandlers) {
       </header>
 
       <div class="stage-frame">
-        <div class="canvas-box" id="drawing-preview">
+        <div class="canvas-box" id="drawing-preview" role="group" aria-labelledby="preview-heading">
           <canvas id="stage-canvas" width="160" height="128" role="img" aria-labelledby="stage-sub stage-badge"></canvas>
-          <div id="transfer-overlay" class="transfer-overlay hidden">
-            <span id="transfer-label" class="transfer-label">Sending...</span>
-            <div class="progress-track"><div id="transfer-fill" class="progress-fill"></div></div>
-            <button id="btn-cancel" type="button" class="btn">Cancel</button>
-          </div>
         </div>
       </div>
 
       <div class="stage-actions">
         <button id="btn-prev" type="button" aria-disabled="true" class="btn btn-lg">${icons.left}<span>Previous</span></button>
-        <button id="btn-project" type="button" disabled class="btn btn-primary btn-lg">${icons.send}<span>Project step</span></button>
+        <button id="btn-project" type="button" aria-disabled="true" aria-describedby="project-hint" class="btn btn-primary btn-lg">${icons.send}<span>Project step</span></button>
         <button id="btn-next" type="button" aria-disabled="true" class="btn btn-lg"><span>Next</span>${icons.right}</button>
+      </div>
+
+      <p id="project-hint" class="control-hint"></p>
+      <div id="transfer-panel" class="transfer-panel hidden">
+        <div class="transfer-meter">
+          <label id="transfer-label" for="transfer-progress">Sending drawing</label>
+          <progress id="transfer-progress" max="100"></progress>
+        </div>
+        <button id="btn-cancel" type="button" class="btn">Cancel transfer</button>
       </div>
 
       <div class="stage-steps">
@@ -73,9 +77,11 @@ export function createStage(handlers: StageHandlers) {
   const btnFinal = col.querySelector<HTMLButtonElement>("#btn-final")!;
   const btnSavePng = col.querySelector<HTMLButtonElement>("#btn-save-png")!;
   const chkAutoSend = col.querySelector<HTMLInputElement>("#chk-auto-send")!;
-  const overlay = col.querySelector<HTMLDivElement>("#transfer-overlay")!;
-  const transferLabel = col.querySelector<HTMLSpanElement>("#transfer-label")!;
-  const transferFill = col.querySelector<HTMLDivElement>("#transfer-fill")!;
+  const projectHint = col.querySelector<HTMLParagraphElement>("#project-hint")!;
+  const transferPanel = col.querySelector<HTMLDivElement>("#transfer-panel")!;
+  const transferLabel = col.querySelector<HTMLLabelElement>("#transfer-label")!;
+  const progress =
+    col.querySelector<HTMLProgressElement>("#transfer-progress")!;
   const btnCancel = col.querySelector<HTMLButtonElement>("#btn-cancel")!;
 
   const navigate = (button: HTMLButtonElement, action: () => void) => {
@@ -83,12 +89,19 @@ export function createStage(handlers: StageHandlers) {
   };
   btnPrev.addEventListener("click", () => navigate(btnPrev, handlers.onPrev));
   btnNext.addEventListener("click", () => navigate(btnNext, handlers.onNext));
-  btnProject.addEventListener("click", handlers.onProject);
+  btnProject.addEventListener("click", () =>
+    navigate(btnProject, handlers.onProject),
+  );
   btnFinal.addEventListener("click", () =>
     navigate(btnFinal, handlers.onJumpFinal),
   );
   btnSavePng.addEventListener("click", handlers.onDownloadPng);
-  btnCancel.addEventListener("click", handlers.onCancelTransfer);
+  btnCancel.addEventListener("click", () => {
+    if (btnCancel.getAttribute("aria-disabled") === "true") return;
+    btnCancel.setAttribute("aria-disabled", "true");
+    transferLabel.textContent = "Cancelling transfer…";
+    handlers.onCancelTransfer();
+  });
   chkAutoSend.addEventListener("change", () =>
     handlers.onAutoSendChange(chkAutoSend.checked),
   );
@@ -116,14 +129,25 @@ export function createStage(handlers: StageHandlers) {
   let hasFrames = false;
   let previewBusy = false;
 
+  let projectorAvailable = false;
+  let projectorHint = "";
+
   function updateFrameActions() {
-    btnProject.disabled = !hasFrames || previewBusy;
+    const canProject = hasFrames && !previewBusy && projectorAvailable;
+    btnProject.setAttribute("aria-disabled", String(!canProject));
+    projectHint.textContent = previewBusy ? "Updating preview…" : projectorHint;
+    projectHint.classList.toggle("hidden", !projectHint.textContent);
     btnSavePng.disabled = !hasFrames || previewBusy;
   }
 
   return {
     element: col,
     canvas,
+    setProjectorAvailability(available: boolean, hint: string) {
+      projectorAvailable = available;
+      projectorHint = hint;
+      updateFrameActions();
+    },
     setPreviewBusy(busy: boolean) {
       previewBusy = busy;
       preview.setAttribute("aria-busy", String(busy));
@@ -190,10 +214,20 @@ export function createStage(handlers: StageHandlers) {
           b.setAttribute("aria-pressed", String(i === activeIdx));
         });
     },
-    setTransferProgress(visible: boolean, pct = 0, label = "Sending...") {
-      overlay.classList.toggle("hidden", !visible);
-      transferFill.style.width = `${pct}%`;
-      transferLabel.textContent = label;
+    startTransfer(label: string) {
+      btnCancel.removeAttribute("aria-disabled");
+      transferPanel.classList.remove("hidden");
+      progress.removeAttribute("value");
+      transferLabel.textContent = `Sending ${label}`;
+    },
+    updateTransferProgress(percent: number) {
+      if (btnCancel.getAttribute("aria-disabled") === "true") return;
+      progress.value = percent;
+    },
+    endTransfer() {
+      const restoreFocus = document.activeElement === btnCancel;
+      transferPanel.classList.add("hidden");
+      if (restoreFocus) btnProject.focus({ preventScroll: true });
     },
   };
 }
