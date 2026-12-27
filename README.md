@@ -30,7 +30,7 @@ Create a Cloudflare Pages Direct Upload project named `sketch-to-projector` with
 
 GitHub Actions uses the Bun version from mise and installs dependencies from `bun.lock`. Run `gh actions-lock` after changing action references. Use `bun run format` to format source files.
 
-Use Beads for issue tracking. Run `bd init --prefix pencillume --init-if-missing --skip-agents --skip-hooks` to set up the local database in a fresh clone. See `AGENTS.md` and `.agents/skills/` for projector and gallery rules.
+Use [GitHub Issues](https://github.com/mkobit/sketch-to-projector/issues) to report bugs and plan features. See `AGENTS.md` and `.agents/skills/` for projector and gallery rules.
 
 ## License
 
