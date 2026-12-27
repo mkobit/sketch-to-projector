@@ -179,7 +179,7 @@ async function loadGalleryItem(item: GalleryItem) {
     state.options.rotation = 0;
     controlsRef.setMode("svg");
     controlsRef.setRotationLabel(0);
-    controlsRef.setGallery(state.gallery, state.activeGalleryId);
+    controlsRef.setGallerySelection(state.activeGalleryId);
     await rebuildFrames();
   } catch (err) {
     showToast(err instanceof Error ? err.message : String(err), "error");
@@ -202,7 +202,7 @@ function loadUserFile(file: File) {
       state.mode = "svg";
       state.currentStep = 0;
       controlsRef.setMode("svg");
-      controlsRef.setGallery(state.gallery, null);
+      controlsRef.setGallerySelection(null);
       await rebuildFrames();
       showToast(`Loaded layered SVG "${file.name}"`, "success");
     });
@@ -235,7 +235,7 @@ function loadUserFile(file: File) {
       state.options.rotation = 0;
       controlsRef.setMode("photo");
       controlsRef.setRotationLabel(0);
-      controlsRef.setGallery(state.gallery, null);
+      controlsRef.setGallerySelection(null);
       void rebuildFrames();
       showToast(`Loaded photo "${file.name}"`, "success");
     };
@@ -369,12 +369,19 @@ async function init() {
 
   const main = document.createElement("main");
   main.className = "workspace";
-  main.append(controlsRef.element, stageRef.element);
+  main.append(stageRef.element, controlsRef.element);
   root.append(headerRef.element, main);
 
   try {
-    if (localStorage.getItem("sketch-to-projector-theme") === "dark")
-      applyTheme(true);
+    const theme = localStorage.getItem("sketch-to-projector-theme");
+    const dark =
+      theme === "dark" ||
+      (theme !== "light" &&
+        window.matchMedia?.("(prefers-color-scheme: dark)").matches);
+    if (dark) {
+      document.documentElement.dataset.theme = "dark";
+      headerRef.setThemeIcon(true);
+    }
   } catch {
     // ignore
   }
@@ -393,7 +400,7 @@ async function init() {
 
   const manifestRes = await fetch("./gallery/index.json");
   state.gallery = (await manifestRes.json()) as GalleryItem[];
-  controlsRef.setGallery(state.gallery, state.activeGalleryId);
+  controlsRef.setGallery(state.gallery);
   if (state.gallery[0]) {
     await loadGalleryItem(state.gallery[0]);
   }

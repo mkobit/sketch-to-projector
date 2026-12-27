@@ -14,53 +14,56 @@ export interface StageHandlers {
 
 export function createStage(handlers: StageHandlers) {
   const col = document.createElement("section");
-  col.className = "col";
+  col.className = "col stage-col";
+  col.setAttribute("aria-labelledby", "preview-heading");
   col.innerHTML = `
-    <div class="card stack">
-      <div class="card-header" style="margin-bottom:0">
+    <div class="card stack stage-card">
+      <header class="stage-header">
         <div>
-          <h2 class="card-title">3. Live Projector Preview</h2>
-          <p id="stage-sub" class="control-hint" style="margin-top:2px">Step 1</p>
+          <h2 class="stage-title" id="preview-heading">Drawing preview</h2>
+          <p id="stage-sub" class="control-hint">Choose a drawing to start.</p>
         </div>
-        <div class="header-actions">
-          <label class="check-label" style="font-size:0.75rem; background:var(--surface-subtle); padding:6px 10px; border-radius:8px">
-            <input id="chk-auto-send" type="checkbox" checked />
-            <span>Auto-send</span>
-          </label>
-          <button id="btn-save-png" type="button" class="btn">${icons.download}<span>PNG</span></button>
-        </div>
-      </div>
+        <a class="btn mobile-source" href="#drawing-source">Choose drawing</a>
+        <span id="stage-badge" class="step-badge" role="status"></span>
+      </header>
 
       <div class="stage-frame">
         <div class="canvas-box">
-          <canvas id="stage-canvas" width="160" height="128"></canvas>
-          <div id="stage-badge" class="step-badge">Step 1</div>
+          <canvas id="stage-canvas" width="160" height="128" role="img" aria-label="Current drawing step"></canvas>
           <div id="transfer-overlay" class="transfer-overlay hidden">
-            <span id="transfer-label" style="font-size:0.85rem;font-weight:600">Sending...</span>
+            <span id="transfer-label" class="transfer-label">Sending...</span>
             <div class="progress-track"><div id="transfer-fill" class="progress-fill"></div></div>
             <button id="btn-cancel" type="button" class="btn">Cancel</button>
           </div>
         </div>
       </div>
 
-      <div class="grid-3">
-        <button id="btn-prev" type="button" class="btn btn-lg">${icons.left}<span>Prev</span></button>
-        <button id="btn-project" type="button" class="btn btn-primary btn-lg">${icons.send}<span>Project</span></button>
+      <div class="stage-actions">
+        <button id="btn-prev" type="button" class="btn btn-lg">${icons.left}<span>Previous</span></button>
+        <button id="btn-project" type="button" class="btn btn-primary btn-lg">${icons.send}<span>Project step</span></button>
         <button id="btn-next" type="button" class="btn btn-lg"><span>Next</span>${icons.right}</button>
       </div>
 
-      <div>
-        <div class="control-meta" style="margin-bottom:8px">
-          <span style="color:var(--text-muted)">All Steps (← / → keys work)</span>
-          <button id="btn-final" type="button" class="btn-link">Jump to Final</button>
+      <div class="stage-steps">
+        <div class="step-strip-header">
+          <h3 class="section-label">Drawing steps</h3>
+          <button id="btn-final" type="button" class="btn-link">Go to final step</button>
         </div>
         <div id="step-strip" class="step-strip"></div>
       </div>
+
+      <footer class="stage-tools divider">
+        <label class="check-label">
+          <input id="chk-auto-send" type="checkbox" checked />
+          <span>Auto-send steps</span>
+        </label>
+        <button id="btn-save-png" type="button" class="btn">${icons.download}<span>Save PNG</span></button>
+      </footer>
     </div>
   `;
 
   const canvas = col.querySelector<HTMLCanvasElement>("#stage-canvas")!;
-  const badge = col.querySelector<HTMLDivElement>("#stage-badge")!;
+  const badge = col.querySelector<HTMLSpanElement>("#stage-badge")!;
   const sub = col.querySelector<HTMLParagraphElement>("#stage-sub")!;
   const strip = col.querySelector<HTMLDivElement>("#step-strip")!;
   const btnPrev = col.querySelector<HTMLButtonElement>("#btn-prev")!;
@@ -92,7 +95,11 @@ export function createStage(handlers: StageHandlers) {
       frames.forEach((frame, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `step-thumb ${idx === activeIdx ? "active" : ""} ${frame.isColor ? "is-color" : ""}`;
+        btn.className = `step-thumb ${frame.isColor ? "is-color" : ""}`;
+        btn.setAttribute(
+          "aria-label",
+          frame.isColor ? "Color guide" : `Step ${idx + 1}`,
+        );
         const thumb = document.createElement("canvas");
         thumb.width = frame.imageData.width;
         thumb.height = frame.imageData.height;
@@ -113,11 +120,11 @@ export function createStage(handlers: StageHandlers) {
       canvas.getContext("2d")!.putImageData(frame.imageData, 0, 0);
 
       badge.textContent = frame.isColor
-        ? `Color Guide (${activeIdx + 1} / ${frames.length})`
+        ? `Color guide (${activeIdx + 1} / ${frames.length})`
         : `Step ${activeIdx + 1} / ${frames.length}`;
       sub.textContent = frame.isColor
-        ? "Final Color Guide — project full color to color in your sketch"
-        : `Step ${activeIdx + 1} of ${frames.length} — highlighted lines are new for this step`;
+        ? "Use this guide to color your drawing."
+        : "Follow the highlighted lines at each step.";
 
       btnPrev.disabled = activeIdx === 0;
       btnNext.disabled = activeIdx >= frames.length - 1;
@@ -125,7 +132,7 @@ export function createStage(handlers: StageHandlers) {
       strip
         .querySelectorAll<HTMLButtonElement>(".step-thumb")
         .forEach((b, i) => {
-          b.classList.toggle("active", i === activeIdx);
+          b.setAttribute("aria-pressed", String(i === activeIdx));
         });
     },
     setTransferProgress(visible: boolean, pct = 0, label = "Sending...") {

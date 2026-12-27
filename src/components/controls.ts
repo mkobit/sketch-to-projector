@@ -22,49 +22,47 @@ export function createControls(
   col.className = "col controls-col";
 
   col.innerHTML = `
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">1. Choose Photo, SVG, or Gallery</h2>
-        <span class="control-hint">160 × 128 native</span>
-      </div>
+    <div id="drawing-source" class="card">
+      <h2 class="card-title">Choose a drawing</h2>
+      <h3 class="section-label">Gallery</h3>
+      <div id="gallery-grid" class="preset-grid"></div>
+      <h3 class="section-label">Import your own</h3>
       <div class="upload-grid">
         <label class="upload-tile primary">
-          ${icons.camera}<span>Take Photo</span>
+          ${icons.camera}<span>Take photo</span>
           <input id="in-camera" type="file" accept="image/*" capture="environment" />
         </label>
         <label class="upload-tile">
-          ${icons.upload}<span>Photo or .SVG</span>
+          ${icons.upload}<span>Open photo or SVG</span>
           <input id="in-file" type="file" accept="image/*,.svg" />
         </label>
       </div>
-      <p class="section-label">Built-in Layered SVG Gallery</p>
-      <div id="gallery-grid" class="preset-grid"></div>
     </div>
 
     <div class="card stack">
-      <div class="card-header" style="margin-bottom:0">
-        <h2 class="card-title">2. Step-by-Step Generator</h2>
-        <span id="stroke-pill" class="pill">SVG Layers</span>
+      <div class="card-header">
+        <h2 class="card-title">Drawing settings</h2>
+        <span id="stroke-pill" class="pill">SVG layers</span>
       </div>
 
       <div class="segmented">
-        <button id="tab-svg" type="button" class="seg-btn active">Layered SVG</button>
-        <button id="tab-photo" type="button" class="seg-btn">Photo → Drawing</button>
+        <button id="tab-svg" type="button" class="seg-btn" aria-pressed="true">Layered SVG</button>
+        <button id="tab-photo" type="button" class="seg-btn" aria-pressed="false">Photo to drawing</button>
       </div>
 
       <div id="photo-only-controls" class="stack hidden">
         <div class="control-row">
-          <div class="control-meta"><label for="sl-steps">Tracing Steps</label><span id="v-steps" class="control-val">${initialOpts.numSteps} steps</span></div>
+          <div class="control-meta"><label for="sl-steps">Tracing steps</label><span id="v-steps" class="control-val">${initialOpts.numSteps} steps</span></div>
           <input id="sl-steps" type="range" min="3" max="14" value="${initialOpts.numSteps}" />
         </div>
 
         <div class="control-row">
-          <div class="control-meta"><label for="sl-thresh">Interior Detail Sensitivity</label><span id="v-thresh" class="control-val">${initialOpts.threshold}</span></div>
+          <div class="control-meta"><label for="sl-thresh">Interior detail</label><span id="v-thresh" class="control-val">${initialOpts.threshold}</span></div>
           <input id="sl-thresh" type="range" min="60" max="235" value="${initialOpts.threshold}" />
         </div>
 
         <div class="control-row">
-          <div class="control-meta"><label for="sl-bg">Background Removal Cutoff</label><span id="v-bg" class="control-val">${initialOpts.bgCutoff}</span></div>
+          <div class="control-meta"><label for="sl-bg">Background cutoff</label><span id="v-bg" class="control-val">${initialOpts.bgCutoff}</span></div>
           <input id="sl-bg" type="range" min="15" max="90" value="${initialOpts.bgCutoff}" />
           <p class="control-hint">Separates the subject silhouette from a couch/table.</p>
         </div>
@@ -75,56 +73,56 @@ export function createControls(
             <input id="sl-smooth" type="range" min="0" max="5" value="${initialOpts.smoothPasses}" />
           </div>
           <div class="control-row">
-            <div class="control-meta"><label for="sl-zoom">Center Zoom</label><span id="v-zoom" class="control-val">${initialOpts.zoom.toFixed(1)}×</span></div>
+            <div class="control-meta"><label for="sl-zoom">Center zoom</label><span id="v-zoom" class="control-val">${initialOpts.zoom.toFixed(1)}×</span></div>
             <input id="sl-zoom" type="range" min="100" max="250" step="10" value="${Math.round(initialOpts.zoom * 100)}" />
           </div>
         </div>
 
         <div class="check-row">
-          <label class="check-label"><input id="chk-iso" type="checkbox" ${initialOpts.isolateSubject ? "checked" : ""} /><span>Isolate Silhouette</span></label>
-          <label class="check-label"><input id="chk-thin" type="checkbox" ${initialOpts.thinEdges ? "checked" : ""} /><span>Crisp 1px Lines</span></label>
+          <label class="check-label"><input id="chk-iso" type="checkbox" ${initialOpts.isolateSubject ? "checked" : ""} /><span>Isolate silhouette</span></label>
+          <label class="check-label"><input id="chk-thin" type="checkbox" ${initialOpts.thinEdges ? "checked" : ""} /><span>Crisp 1 px lines</span></label>
         </div>
 
         <div class="control-row">
-          <label for="sel-order" class="control-hint">Stroke Order</label>
+          <label for="sel-order" class="control-hint">Stroke order</label>
           <select id="sel-order">
-            <option value="macro">Silhouette → Details</option>
-            <option value="top">Top → Bottom</option>
-            <option value="left">Left → Right</option>
+            <option value="macro">Silhouette to details</option>
+            <option value="top">Top to bottom</option>
+            <option value="left">Left to right</option>
           </select>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="control-row">
-          <div class="control-meta"><label for="sl-thick">Line Boldness</label><span id="v-thick" class="control-val">${initialOpts.thickness}×</span></div>
+          <div class="control-meta"><label for="sl-thick">Line thickness</label><span id="v-thick" class="control-val">${initialOpts.thickness}×</span></div>
           <input id="sl-thick" type="range" min="1" max="3" value="${initialOpts.thickness}" />
         </div>
         <div class="control-row">
-          <label for="sel-palette" class="control-hint">Highlight Style</label>
+          <label for="sel-palette" class="control-hint">Line colors</label>
           <select id="sel-palette">
-            <option value="red-gray">Red New + Gray Done</option>
-            <option value="blue-gray">Blue New + Gray Done</option>
-            <option value="bw">Pure Black Lines</option>
+            <option value="red-gray">Red and gray</option>
+            <option value="blue-gray">Blue and gray</option>
+            <option value="bw">Black</option>
           </select>
         </div>
       </div>
 
-      <div class="divider" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px">
+      <div class="divider settings-actions">
         <div class="check-row">
-          <label class="check-label"><input id="chk-color" type="checkbox" ${initialOpts.includeColorStep ? "checked" : ""} /><span>Final Color Step</span></label>
+          <label class="check-label"><input id="chk-color" type="checkbox" ${initialOpts.includeColorStep ? "checked" : ""} /><span>Final color step</span></label>
           <label class="check-label"><input id="chk-fx" type="checkbox" /><span>Mirror</span></label>
           <label class="check-label"><input id="chk-fy" type="checkbox" /><span>Flip</span></label>
         </div>
         <div class="header-actions">
           <button id="btn-rotate" type="button" class="btn">${icons.rotate}<span id="v-rot">Rotate 90°</span></button>
-          <button id="btn-export-svg" type="button" class="btn" title="Export layered SVG">${icons.download}<span>.SVG</span></button>
+          <button id="btn-export-svg" type="button" class="btn" title="Export layered SVG">${icons.download}<span>Export SVG</span></button>
         </div>
       </div>
     </div>
 
     <details class="card">
-      <summary><span>BLE Protocol &amp; Projector Controls</span><span class="control-hint">0xFFE0 / 0xFFE3</span></summary>
+      <summary><span>Projector settings</span>${icons.right}</summary>
       <div class="details-body stack">
         <div class="grid-2">
           <div class="control-row">
@@ -135,21 +133,21 @@ export function createControls(
             </select>
           </div>
           <div class="control-row">
-            <label for="p-chunk" class="control-hint">BLE Chunk Size</label>
+            <label for="p-chunk" class="control-hint">BLE chunk size</label>
             <select id="p-chunk">
               <option value="80" ${initialBle.chunkSize === 80 ? "selected" : ""}>80 bytes (4/line)</option>
               <option value="20" ${initialBle.chunkSize === 20 ? "selected" : ""}>20 bytes (Safe MTU)</option>
             </select>
           </div>
           <div class="control-row">
-            <label for="p-flag" class="control-hint">Transfer Flag</label>
+            <label for="p-flag" class="control-hint">Transfer flag</label>
             <select id="p-flag">
               <option value="1" ${initialBle.compFlag === 1 ? "selected" : ""}>0x01 (Standard)</option>
               <option value="2" ${initialBle.compFlag === 2 ? "selected" : ""}>0x02 (Alt)</option>
             </select>
           </div>
           <div class="control-row">
-            <label for="p-end" class="control-hint">RGB565 Byte Order</label>
+            <label for="p-end" class="control-hint">RGB565 byte order</label>
             <select id="p-end">
               <option value="be" ${initialBle.endian === "be" ? "selected" : ""}>Big-Endian (MSB)</option>
               <option value="le" ${initialBle.endian === "le" ? "selected" : ""}>Little-Endian (LSB)</option>
@@ -160,9 +158,9 @@ export function createControls(
         <button id="btn-scan-all" type="button" class="btn-link" style="text-align:left">Scan all nearby BLE devices (fallback)</button>
 
         <div class="grid-3">
-          <button id="cmd-prev" type="button" class="btn">Cartridge Prev</button>
-          <button id="cmd-next" type="button" class="btn">Cartridge Next</button>
-          <button id="cmd-replay" type="button" class="btn">Replay Step</button>
+          <button id="cmd-prev" type="button" class="btn">Previous cartridge step</button>
+          <button id="cmd-next" type="button" class="btn">Next cartridge step</button>
+          <button id="cmd-replay" type="button" class="btn">Replay step</button>
         </div>
 
         <div id="ble-log" class="ble-log"><div>[ready] Service 0000ffe0 · Char 0000ffe3</div></div>
@@ -265,13 +263,13 @@ export function createControls(
     handlers.onScanAllBle,
   );
   q<HTMLButtonElement>("#cmd-prev").addEventListener("click", () =>
-    handlers.onHardwareCmd(0x06, "Cartridge Prev"),
+    handlers.onHardwareCmd(0x06, "Previous cartridge step"),
   );
   q<HTMLButtonElement>("#cmd-next").addEventListener("click", () =>
-    handlers.onHardwareCmd(0x05, "Cartridge Next"),
+    handlers.onHardwareCmd(0x05, "Next cartridge step"),
   );
   q<HTMLButtonElement>("#cmd-replay").addEventListener("click", () =>
-    handlers.onHardwareCmd(0x07, "Replay Step"),
+    handlers.onHardwareCmd(0x07, "Replay step"),
   );
 
   q<HTMLSelectElement>("#p-res").addEventListener("change", (e) => {
@@ -297,20 +295,34 @@ export function createControls(
 
   return {
     element: col,
-    setGallery(items: GalleryItem[], activeId: string | null) {
-      galleryGrid.innerHTML = "";
+    setGallery(items: GalleryItem[]) {
+      galleryGrid.replaceChildren();
       for (const item of items) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `btn preset-btn ${item.id === activeId ? "active" : ""}`;
-        btn.textContent = `${item.emoji} ${item.title}`;
+        btn.className = "btn preset-btn";
+        btn.value = item.id;
+        btn.setAttribute("aria-pressed", "false");
+        const image = document.createElement("img");
+        image.src = `./gallery/${item.file}`;
+        image.alt = "";
+        image.width = 160;
+        image.height = 128;
+        const name = document.createElement("span");
+        name.textContent = item.title;
+        btn.append(image, name);
         btn.addEventListener("click", () => handlers.onSelectGallery(item));
         galleryGrid.appendChild(btn);
       }
     },
+    setGallerySelection(activeId: string | null) {
+      for (const button of galleryGrid.querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", String(button.value === activeId));
+      }
+    },
     setMode(mode: InputMode) {
-      tabSvg.classList.toggle("active", mode === "svg");
-      tabPhoto.classList.toggle("active", mode === "photo");
+      tabSvg.setAttribute("aria-pressed", String(mode === "svg"));
+      tabPhoto.setAttribute("aria-pressed", String(mode === "photo"));
       photoOnly.classList.toggle("hidden", mode !== "photo");
     },
     setBadgeText(text: string) {
