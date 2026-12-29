@@ -47,3 +47,4 @@ It does not check out or run pull request code.
 It deploys your own pull requests, and other pull requests that have the `preview-approved` label.
 Add the label after the last push. A later push needs the label again (remove it, then add it).
 It uses the token of the `production` environment, which only `main` can use.
+<!-- preview test -->
