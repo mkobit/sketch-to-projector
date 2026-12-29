@@ -1,6 +1,6 @@
 # Sketch to Projector — Agent Instructions
 
-Sketch to Projector is a zero-CDN, fully static Web Bluetooth drawing studio for `160×128` RGB565 BLE projectors, built with Bun + TypeScript and deployed to Cloudflare Pages.
+Sketch to Projector is a zero-CDN, fully static Web Bluetooth drawing studio for `160×128` RGB565 BLE projectors, built with Bun + TypeScript and deployed to Cloudflare Workers.
 
 ## Verification Commands
 Run all checks before finishing any change:

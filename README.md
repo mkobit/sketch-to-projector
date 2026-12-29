@@ -22,9 +22,12 @@ Add a 160 × 128 SVG with contiguous `data-step` groups and an optional `data-co
 
 For each gallery contribution, record the author, source, and permission to distribute it. Keep vendor artwork, firmware, and app assets out of the repository.
 
-## Deploy to Cloudflare Pages
+## Deploy to Cloudflare Workers
 
-Create a Cloudflare Pages Direct Upload project named `sketch-to-projector` with `main` as the production branch. Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as GitHub Actions secrets. Push `main` to run the checks, build `dist/`, and deploy. You can also deploy with `mise exec -- bun run deploy --branch main`. [Cloudflare Direct Upload with CI](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)
+The site is a Worker named `sketch-to-projector` that serves `dist/`.
+Store `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as secrets of the `production` GitHub environment, which only `main` can use.
+A push to `main` runs the checks, builds the site, and deploys it.
+[Workers static assets](https://developers.cloudflare.com/workers/static-assets/)
 
 ## Repository tools
 

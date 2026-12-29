@@ -12,16 +12,17 @@
     "validate:svg": "bun run scripts/validate-svg.ts",
     "typecheck": "tsc --noEmit",
     "check": "bun run format:check && bun run lint && bun run typecheck && bun run validate:svg && bun test",
-    "deploy": "bun run check && bun run build && bun run deploy:pages",
+    "deploy": "bun run check && bun run build && bun run deploy:worker",
     "format": "biome format --write .",
     "format:check": "biome format .",
     "lint": "biome lint .",
-    "deploy:pages": "bun x wrangler@4.171.0 pages deploy dist --project-name sketch-to-projector"
+    "deploy:worker": "bunx --no-install wrangler deploy"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@types/bun": "1.4.5",
     "modern-web-guidance": "1.0.3",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "wrangler": "4.171.0"
   }
 }
