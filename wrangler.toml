@@ -1,5 +1,8 @@
 name = "sketch-to-projector"
 compatibility_date = "2026-01-01"
+preview_urls = true
 
 [assets]
 directory = "dist"
+
+[previews]
