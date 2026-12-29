@@ -33,6 +33,13 @@ jobs:
         run: mise run check
       - name: Build the site
         run: bun run build
+      - name: Upload the built site for the preview
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: preview-site
+          path: dist
+          retention-days: 7
 
   deploy:
     needs: build

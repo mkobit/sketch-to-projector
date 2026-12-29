@@ -38,3 +38,12 @@ Use [GitHub Issues](https://github.com/mkobit/sketch-to-projector/issues) to rep
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Pull request previews
+
+A pull request build has no secrets and uploads the built site.
+[`preview.yml`](.github/workflows/preview.yml) runs from `main` and deploys that site as the Worker `sketch-to-projector-pr-N`.
+It does not check out or run pull request code.
+It deploys your own pull requests, and other pull requests that have the `preview-approved` label.
+A new commit removes the label.
+The token comes from the `preview` environment and needs Workers Admin.
